@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Jupiter's Rotational Velocity</title>
+<! -- credit Hartigan and Anthony? -->
+</head>
+
+<body>
+<h1>The Fast & the Gaseous: Mapping Jupiter's Rotational Velocity via Doppler Spectroscopy</h1>
+
+<p><b>Project by Emma Rathgeber, a second-year astrophysics undergraduate at Rice University.</b></p>
+
+<br>
+<h2>Motivations & Goals</h2>
+<p>Jupiter is in a league of its own when it comes to rotational speed: it can spin at up to around 12.6 km/s. Of course, by the rules of spherical geometry, this is not true of every location on the planet. We know that even at points of constant angular velocity, the translational velocity also depends on radius according to the relation v = r × ω (v=translation velocity, r=radius or distance to rotation axis, and ω=angular velocity). Unfortunately for us, things are even more complicated as an earthbound observer. We can only see a 2d projection of this 3d motion, so our line of sight comes into play as well.</p>
+
+<p>How do we account for all these factors? Is there a way to model Jupiter's rotational velocity at each point that we see on its surface*? Actually, there is. In this project, I aimed to mathematically predict and then experimentally measure the rotational velocity of the planet's surface.</p>
+
+<p>As we'll see, the theory is sufficiently intuitive... but how do we measure rotational velocity experimentally? Well, we can take advantage of the Doppler effect. This physical phenomenon occurs when a wave (in this case, light) and an observer travel towards or away from each other, causing the observer to see a shortened or elongated wavelength. Relative motion away from each other causes the observer to see a longer wavelength, which is called redshift. Conversely, relative motion toward each other causes the observer to see a shorter wavelength, called blueshift. Because Jupiter rotates so quickly, this effect can be detected and used to calculate how fast the surface moves relative to us.</p>
+
+
+<p><i>*Technically, since Jupiter is a gas giant, it has no "surface". But I will use that term to mean the topmost cloud layer that we see when observing Jupiter.</i></p>
+
+<br>
+<h2>Theoretical Prediction</h2>
+<p>My first aim was to make a 2d map of the predicted velocities at each point on Jupiter's surface. By modeling Jupiter as a sphere, I was able to use spherical coordinates to define position vectors. The derivation is surprisingly simple.<br><br>
+
+<figure>
+	<img src="spher_coords.png" alt="Spherical coordinates" width="300" class="center">
+	<figcaption><i>Spherical coordinate system used to theoretically model Jupiter.</i></figcaption>
+
+<p>I started with the relationship between translational velocity and angular velocity defined previously, which gives the inherent translational surface velocity:</p>
+
+<img src="theo1.png" alt="V=r × w" width="300" style="filter: invert(100%);">
+
+<p>Finally, we must consider our line of sight. So, we take the dot product of the inherent velocity with our line-of-sight direction, <b><i>x</i></b>-hat.</p>
+
+<img src="theo2.png" alt="Line of sight" width="300" style="filter: invert(100%);">
+
+<p>Now we have an equation for velocity in terms of spherical coordinates. I then wrote a simple program to display this equation as a color map.</p>
+
+<img src="theo_map.png" alt="Theoretical velocity map" width="800">
+
+
+<p>This model suggests that the fastest rotational velocity is near the equator and decreases closer to the poles. Plus, it seems that lines in the polar direction (vertical) are lines of constant radial velocity. Now that we've looked at the theoretical predictions, let's look at some data.</p>
+
+<br>
+<h2>Experimental Design</h2>
+<p>To get ample data coverage across the planet, I took five equally-spaced spectra in the polar and equatorial directions of the planet. For the polar spectra, I expected wavelength values to shorten as we move from west to east across the planet (from redder to bluer wavelengths). For the equatorial spectra, I expected tilted spectral lines that are redder at the top of the slit and bluer at the bottom of the slit, with a slant that increases with proximity to the equator.</p>
+
+<figure>
+	<img src="slit_ors.png" alt="Slit orientations" width="300">
+	<figcaption><i>A schematic of my approximate slit orientations. Slit positions are hereafter referred to as EQ[#] and POLES[#].</i></figcaption>
+</figure>
+<br><br><br><br>
+
+<figure>
+	<img src="eq-slitblink-gif.gif" alt="Real equatorial slit orientations" width="300" style="transform: rotate(270deg);">
+</figure>
+<br><br><br>
+
+<figure>
+	<img src="poles-slitblink-gif.gif" alt="Real polar slit orientations" width="300">
+	<figcaption><i>Gifs blinking through my real slit orientations as seen through the slit viewer.</i></figcaption>
+</figure>
+
+
+<p>I collected data using the Rice University Campus Observatory dome telescope in Houston, TX. I chose a high-resolution grating and a 15-micron slit to maximize resolution, since flux is not an issue with Jupiter. The wavelength range was 5100-5300A to target deep and narrow metal lines, which would function best to resolve any shift or tilt. These mostly ended up being iron (Fe) lines. All science exposures were 5 minutes, and I took comparison lamps consisting of neon and argon lines.</p>
+
+<br>
+<h2>A Qualitative Look: Visual Line Shifts & Tilts</h2>
+<p>Once I got the raw data, it was time to reduce. After trimming, dark subtraction, flatfield correction, and wavelength calibration, I had fully reduced spectra. This meant that my polar lines should be perfectly straight, and any tilt in my equatorial lines should only be caused by the Doppler shift.</p>
+
+<p>Here is a gif of successive polar spectra from west to east:</p>
+
+<figure>
+	<img src="polar-lamp-blink-cropped.gif" alt="Polar lamp gif" width="800">
+	<figcaption><i>Polar spectra from west to east (POLES 1 to 5), with a clear progressive wavelength shortening.</i></figcaption>
+</figure>
+ 
+
+<p>Likewise, a gif showing the tilt in the equatorial spectra:</p>
+
+<figure>
+	<img src="eq-spectrablink-w-line-gif.gif" alt="Equatorial spectra gif" width="800">
+	<figcaption><i>Equatorial spectra from south to north (EQ 1 to 5), with clear wavelength tilts.</i></figcaption>
+</figure>
+
+<br>
+<h2>A Quantitative Look: Aperture Extraction</h2>
+<p>To get actual velocity values, I analyzed each spectrum using 3 apertures cutting across the spectrum's top, middle, and bottom. An example is shown for EQ2:</p>
+
+<img src="eq2apertures.png" alt="Equatorial position 2 apertures" width="800">
+
+<p> Then, I extracted a 1d spectrum from each of the apertures and calculated the center of three metal spectral lines. Their wavelengths are approximately 5139A, 5208A, and 5232A. Example fittings are shown for the middle aperture of EQ2.</p>
+
+
+<img src="eq2.001_5139.png" alt="5138A" width="600">
+
+<img src="eq2.001_5208.png" alt="5207A" width="600">
+
+<img src="eq2.001_5232.png" alt="5232A" width="600">
+
+<br>
+<h2>Numerical results</h2>
+<p>After measuring the wavelengths of each of these three metal lines, I plugged them into the Doppler shift formula below to measure the corresponding rotational velocity at that slit position.</p>
+
+<img src="velocity_equation.png" alt="Velocity Equation" width=300>
+
+<p>The factor of 1/2 is not found in the common form of the equation, but was included to account for a subtle physical reality: the doubling of the Doppler effect due to reflection. The spectra that I got of Jupiter are not produced by inherent light from the planet but from reflected sunlight. Because Jupiter's surface is in relative motion with respect to the incoming sunlight, it "sees" a shortened or elongated wavelength. But as stated before, when <i>we</i> see this light coming off of Jupiter's surface, the surface is in motion relative to us and therefore we see the wavelength distorted yet again. To account for this doubling, I divide the rotational velocity by 2.</p>
+
+<p>It must be noted that wavelength differences were not calculated with respect to a generally accepted wavelength, but to the control data. For equatorial spectra, limb velocities were measured relative to the middle aperture of that same spectrum. To obtain rotational velocities from the polar spectra, velocities were measured relative to POLES3, which was likewise decided as the zero-velocity baseline. This is because there are effects at play besides the Doppler effect that cause wavelengths to change, including relative motion between the Earth and Jupiter, instrumental factors, etc. Because I could not afford even a slight wavelength shift from these sources (which would result in a several-km/s velocity difference), I measured relative to the controls, which would also be affected by these factors. Thus, I was generally able to isolate the effect of the Doppler shift.</p>
+
+<p>I measured the velocity from each of the three metal spectral lines and took the average as the rotational velocity at that position. Doing this for each aperture of each equatorial spectrum yielded results as outlined in the following tables.</p>
+
+<img src="eq1-velocities.png" alt="Equatorial 1 velocities" width="500">
+<img src="eq2-velocities.png" alt="Equatorial 2 velocities" width="500">
+<img src="eq3-velocities.png" alt="Equatorial 3 velocities" width="500">
+<img src="eq4-velocities.png" alt="Equatorial 4 velocities" width="500">
+<img src="eq5-velocities.png" alt="Equatorial 5 velocities" width="500">
+
+<p>Before computing rotational velocity values from my polar data, I verified that each polar spectrum represented a line of constant radial velocity. This was done via the exact same procedure as used above for the equatorial data: measuring the wavelength shift at the top and bottom apertures relative to the middle aperture. Those results are shown below.</p>
+
+<img src="poles1-velocities.png" alt="Poles 1 velocities" width="500">
+<img src="poles2-velocities.png" alt="Poles 2 velocities" width="500">
+<img src="poles3-velocities.png" alt="Poles 3 velocities" width="500">
+<img src="poles4-velocities.png" alt="Poles 4 velocities" width="500">
+<img src="poles5-velocities.png" alt="Poles 5 velocities" width="500">
+
+<p>We can see that the rotational velocities are around the same for all positions along the same slit. Then, as stated before, actual rotational velocities were calculated by measuring wavelength shifts relative to POLES3. This yielded one concise results table.<br><br>
+
+<img src="polar-velocities.png" alt="Polar velocities" width="500">
+
+
+<p>Looking carefully at these tables, it is clear that the general data generally agree with my predictions! Rotational velocities are roughly symmetric for each slit; the greatest velocity is found at the equator and decreases with nearness to the poles; and polar spectra appear to be lines of constant rotational velocity.</p>
+
+<br>
+<h2>Experimental Velocity Map</h2>
+<p> I wanted to make these results easily apparent without the need to laboriously parse through all these tables. To do so, I used my velocity values and precise slit positions to create a meshgrid in Python. Nineteen experimental velocity values served as anchor points, between which velocity values would be interpolated.
+
+<figure>
+	<img src="anchor_pts.png" alt="Locations of data points on Jupiter's surface" width=400><br>
+	<figcaption><i>Locations at which the rotational velocity was experimentally calculated. These data points were used to create a continuous 2d mapping of the rotational velocity everywhere on the planet's surface as seen from Earth.</i></figcaption>
+</figure>
+
+Via interpolation between these data points, we get a smooth red-and-blue color mapping of Jupiter's rotational velocity.</p>
+
+<figure>
+<img src="exp_map.png" alt="Experimental velocity map" width=700>
+<figcaption><i>Experimental rotational velocity map of Jupiter's surface.</i></figcaption>
+</figure>
+
+<p>This map is the crown jewel of the entire project. 
+
+<br><br><br>
+<h2>Conclusions & Future Goals</h2>
+<p>Comparing the experimental velocity map to the theoretical one, we see that they look nearly identical:
+
+<figure>
+	<img src="theo_map.png" alt="Theoretical" width="825">
+	<figcaption><i>Theoretical rotational velocity map.</i></figcaption>
+</figure>
+
+<figure>
+	<img src="exp_map.png" alt="Experimental" width="400">
+	<figcaption><i>Experimental rotational velocity map.</i></figcaption>
+</figure>
+
+<p>These results quite robustly confirm our theoretical prediction for the general pattern of Jupiter's surface rotational velocity. Now, polar lines are not <i>exactly</i> straight in the experimental model; there are some wiggles. The most probable cause for this is a fascinating physical phenomenon: differential rotation. Due to the planet's differing atmospheric conditions in the belts and zones, different regions of the planet actual spin at different angular velocities ω, which would explain the symmetric equatorial wiggle pattern seen in the experimental map. I would love to explore this further in the future. By letting ω be a variable in my theoretical model instead of a constant, I could revise my theoretical predictions to try to fit what I see in the experimental data, thereby estimating ω at different equatorial positions.</p>
+
+<p>I must express astronomical gratitude to Professor Hartigan and Anthony Atkinson for all the time and energy they put into observing with me and guiding me on this project.</p>
